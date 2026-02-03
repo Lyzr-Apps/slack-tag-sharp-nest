@@ -1,0 +1,79 @@
+{
+  "agent_name": "Task Generator Agent",
+  "agent_id": "6981b40d32554bdca2ee391b",
+  "test_message": "Analyze these Slack mentions and generate a prioritized task list: [{'message': 'Can you review the Q4 budget proposal by EOD?', 'sender': 'Sarah Chen', 'channel': 'finance-team', 'timestamp': '2026-02-03 09:30 AM'}, {'message': 'FYI - updated the project timeline', 'sender': 'Mike Ross', 'channel': 'project-alpha', 'timestamp': '2026-02-03 10:15 AM'}, {'message': 'Please approve the new hire requisition', 'sender': 'HR Team', 'channel': 'approvals', 'timestamp': '2026-02-03 11:00 AM'}]",
+  "expected_purpose": "analyzer",
+  "timestamp": "2026-02-03T08:40:03.713910",
+  "is_valid_json": true,
+  "validation_errors": [],
+  "actual_response": {
+    "status": "success",
+    "result": {
+      "tasks": [
+        {
+          "task_id": "task-001",
+          "title": "Review Q4 Budget Proposal",
+          "description": "Can you review the Q4 budget proposal by EOD?",
+          "category": "Action Required",
+          "priority": "High",
+          "source": {
+            "message_id": "msg-001",
+            "sender": "Sarah Chen",
+            "channel": "finance-team",
+            "timestamp": "2026-02-03T09:30:00",
+            "permalink": null
+          },
+          "action_items": [
+            "Review the Q4 budget proposal"
+          ],
+          "deadline": "2026-02-03T23:59:00"
+        },
+        {
+          "task_id": "task-002",
+          "title": "Updated Project Timeline Notification",
+          "description": "FYI - updated the project timeline",
+          "category": "FYI",
+          "priority": "Low",
+          "source": {
+            "message_id": "msg-002",
+            "sender": "Mike Ross",
+            "channel": "project-alpha",
+            "timestamp": "2026-02-03T10:15:00",
+            "permalink": null
+          },
+          "action_items": [],
+          "deadline": null
+        },
+        {
+          "task_id": "task-003",
+          "title": "Approve New Hire Requisition",
+          "description": "Please approve the new hire requisition",
+          "category": "Action Required",
+          "priority": "High",
+          "source": {
+            "message_id": "msg-003",
+            "sender": "HR Team",
+            "channel": "approvals",
+            "timestamp": "2026-02-03T11:00:00",
+            "permalink": null
+          },
+          "action_items": [
+            "Approve the new hire requisition"
+          ],
+          "deadline": null
+        }
+      ],
+      "summary": {
+        "total_tasks": 3,
+        "action_required_count": 2,
+        "fyi_count": 1,
+        "high_priority_count": 2
+      }
+    },
+    "metadata": {
+      "agent_name": "Task Generator Agent",
+      "timestamp": "2026-02-03T11:05:00"
+    }
+  },
+  "raw_response": "{\n  \"status\": \"success\",\n  \"result\": {\n    \"tasks\": [\n      {\n        \"task_id\": \"task-001\",\n        \"title\": \"Review Q4 Budget Proposal\",\n        \"description\": \"Can you review the Q4 budget proposal by EOD?\",\n        \"category\": \"Action Required\",\n        \"priority\": \"High\",\n        \"source\": {\n          \"message_id\": \"msg-001\",\n          \"sender\": \"Sarah Chen\",\n          \"channel\": \"finance-team\",\n          \"timestamp\": \"2026-02-03T09:30:00\",\n          \"permalink\": null\n        },\n        \"action_items\": [\n          \"Review the Q4 budget proposal\"\n        ],\n        \"deadline\": \"2026-02-03T23:59:00\"\n      },\n      {\n        \"task_id\": \"task-002\",\n        \"title\": \"Updated Project Timeline Notification\",\n        \"description\": \"FYI - updated the project timeline\",\n        \"category\": \"FYI\",\n        \"priority\": \"Low\",\n        \"source\": {\n          \"message_id\": \"msg-002\",\n          \"sender\": \"Mike Ross\",\n          \"channel\": \"project-alpha\",\n          \"timestamp\": \"2026-02-03T10:15:00\",\n          \"permalink\": null\n        },\n        \"action_items\": [],\n        \"deadline\": null\n      },\n      {\n        \"task_id\": \"task-003\",\n        \"title\": \"Approve New Hire Requisition\",\n        \"description\": \"Please approve the new hire requisition\",\n        \"category\": \"Action Required\",\n        \"priority\": \"High\",\n        \"source\": {\n          \"message_id\": \"msg-003\",\n          \"sender\": \"HR Team\",\n          \"channel\": \"approvals\",\n          \"timestamp\": \"2026-02-03T11:00:00\",\n          \"permalink\": null\n        },\n        \"action_items\": [\n          \"Approve the new hire requisition\"\n        ],\n        \"deadline\": null\n      }\n    ],\n    \"summary\": {\n      \"total_tasks\": 3,\n      \"action_required_count\": 2,\n      \"fyi_count\": 1,\n      \"high_priority_count\": 2\n    }\n  },\n  \"metadata\": {\n    \"agent_name\": \"Task Generator Agent\",\n    \"timestamp\": \"2026-02-03T11:05:00\"\n  }\n}"
+}

@@ -1,0 +1,22 @@
+{
+  "agent_name": "Slack Monitor Agent",
+  "agent_id": "6981b3f532554bdca2ee391a",
+  "test_message": "Fetch all my Slack mentions from the past 24 hours",
+  "expected_purpose": "assistant",
+  "timestamp": "2026-02-03T08:39:58.027341",
+  "is_valid_json": true,
+  "validation_errors": [],
+  "actual_response": {
+    "status": "success",
+    "result": {
+      "mentions": [],
+      "total_count": 0,
+      "fetch_time_range": "Last 24 hours"
+    },
+    "metadata": {
+      "agent_name": "Slack Monitor Agent",
+      "timestamp": "2024-07-21T06:57:46Z"
+    }
+  },
+  "raw_response": "{\n  \"status\": \"success\",\n  \"result\": {\n    \"mentions\": [],\n    \"total_count\": 0,\n    \"fetch_time_range\": \"Last 24 hours\"\n  },\n  \"metadata\": {\n    \"agent_name\": \"Slack Monitor Agent\",\n    \"timestamp\": \"2024-07-21T06:57:46Z\"\n  }\n}"
+}

@@ -1,0 +1,80 @@
+{
+  "workflow_name": "Smart Slack Mentions to Morning Tasks",
+  "workflow_type": "sequential",
+  "description": "Fetches Slack mentions from the past 24 hours and generates a prioritized task list",
+  "nodes": [
+    {
+      "id": "user_input",
+      "type": "Input",
+      "label": "User Trigger",
+      "nodeCategory": "input",
+      "position": { "x": 100, "y": 200 },
+      "data": {
+        "description": "User triggers the workflow via scheduled morning run or manual refresh button"
+      }
+    },
+    {
+      "id": "slack_monitor_agent",
+      "type": "Agent",
+      "label": "Slack Monitor Agent",
+      "nodeCategory": "agent",
+      "position": { "x": 400, "y": 200 },
+      "data": {
+        "agent_id": "6981b3f532554bdca2ee391a",
+        "agent_name": "Slack Monitor Agent",
+        "description": "Fetches all Slack messages where user is tagged/mentioned from the past 24 hours",
+        "model": "gpt-4.1",
+        "provider": "OpenAI",
+        "temperature": 0.2,
+        "tools": ["slack"],
+        "response_schema": "response_schemas/slack_monitor_agent_response.json"
+      }
+    },
+    {
+      "id": "task_generator_agent",
+      "type": "Agent",
+      "label": "Task Generator Agent",
+      "nodeCategory": "agent",
+      "position": { "x": 700, "y": 200 },
+      "data": {
+        "agent_id": "6981b40d32554bdca2ee391b",
+        "agent_name": "Task Generator Agent",
+        "description": "Analyzes mentions, categorizes as Action Required or FYI, and generates prioritized task list",
+        "model": "gpt-4.1",
+        "provider": "OpenAI",
+        "temperature": 0.4,
+        "tools": [],
+        "response_schema": "response_schemas/task_generator_agent_response.json"
+      }
+    },
+    {
+      "id": "output_node",
+      "type": "Output",
+      "label": "Prioritized Task List",
+      "nodeCategory": "end",
+      "position": { "x": 1000, "y": 200 },
+      "data": {
+        "description": "Final prioritized task list with action items, priorities, and context"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source": "user_input",
+      "target": "slack_monitor_agent",
+      "label": "Trigger"
+    },
+    {
+      "source": "slack_monitor_agent",
+      "target": "task_generator_agent",
+      "label": "Slack Mentions"
+    },
+    {
+      "source": "task_generator_agent",
+      "target": "output_node",
+      "label": "Tasks"
+    }
+  ],
+  "created_at": "2026-02-03T00:00:00Z",
+  "status": "ready"
+}
