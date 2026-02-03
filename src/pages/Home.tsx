@@ -297,6 +297,7 @@ export default function Home() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [activeFilter, setActiveFilter] = useState<'all' | 'action' | 'fyi'>('all')
+  const [debugInfo, setDebugInfo] = useState<string | null>(null)
 
   // Toggle task completion
   const handleToggleComplete = (taskId: string) => {
@@ -307,26 +308,58 @@ export default function Home() {
     ))
   }
 
-  // Refresh tasks - calls both agents in sequence
-  const handleRefreshTasks = async () => {
+  // Load sample tasks for testing
+  const handleLoadSampleTasks = async () => {
     setLoading(true)
     setError(null)
+    setDebugInfo(null)
 
     try {
-      // Step 1: Call Slack Monitor Agent to fetch mentions
-      const slackResult = await callAIAgent(
-        'Fetch all my Slack mentions from the past 24 hours',
-        SLACK_MONITOR_AGENT_ID
-      )
+      // Sample Slack mentions for testing
+      const sampleMentions = [
+        {
+          message: 'Can you review the Q4 budget proposal by end of day? We need your approval before presenting to the board.',
+          sender: 'Sarah Chen',
+          channel: 'finance-team',
+          timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+          message_id: 'msg_001',
+          permalink: 'https://slack.com/archives/C123/p1234567890'
+        },
+        {
+          message: 'FYI - I updated the project timeline in the shared drive. No action needed, just keeping you in the loop.',
+          sender: 'Mike Ross',
+          channel: 'project-alpha',
+          timestamp: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(),
+          message_id: 'msg_002',
+          permalink: 'https://slack.com/archives/C124/p1234567891'
+        },
+        {
+          message: 'Please approve the new hire requisition for the engineering team. HR needs this by tomorrow.',
+          sender: 'HR Team',
+          channel: 'approvals',
+          timestamp: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString(),
+          message_id: 'msg_003',
+          permalink: 'https://slack.com/archives/C125/p1234567892'
+        },
+        {
+          message: 'Heads up - the client demo is rescheduled to Friday at 2pm. Calendar invite sent.',
+          sender: 'James Wilson',
+          channel: 'sales-ops',
+          timestamp: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(),
+          message_id: 'msg_004',
+          permalink: 'https://slack.com/archives/C126/p1234567893'
+        },
+        {
+          message: 'Can you take a look at the API endpoint issue reported by customer XYZ? They are blocked on deployment.',
+          sender: 'Support Team',
+          channel: 'urgent-issues',
+          timestamp: new Date(Date.now() - 30 * 60 * 1000).toISOString(),
+          message_id: 'msg_005',
+          permalink: 'https://slack.com/archives/C127/p1234567894'
+        }
+      ]
 
-      if (!slackResult.success || slackResult.response.status === 'error') {
-        throw new Error(slackResult.error || slackResult.response.message || 'Failed to fetch Slack mentions')
-      }
-
-      const slackData = slackResult.response.result
-
-      // Step 2: Pass Slack mentions to Task Generator Agent
-      const taskMessage = `Analyze these Slack mentions and generate a prioritized task list: ${JSON.stringify(slackData.mentions)}`
+      const taskMessage = `Analyze these Slack mentions and generate a prioritized task list with task_id, title, description, category (Action Required or FYI), priority (High/Medium/Low), source details, action_items array, and deadline if applicable. Here are the mentions: ${JSON.stringify(sampleMentions)}`
 
       const taskResult = await callAIAgent(
         taskMessage,
@@ -339,9 +372,84 @@ export default function Home() {
 
       const taskData = taskResult.response.result as TaskGeneratorResult
 
+      setTasks(taskData.tasks || [])
+      setSummary(taskData.summary || {
+        total_tasks: taskData.tasks?.length || 0,
+        action_required_count: taskData.tasks?.filter(t => t.category === 'Action Required').length || 0,
+        fyi_count: taskData.tasks?.filter(t => t.category === 'FYI').length || 0,
+        high_priority_count: taskData.tasks?.filter(t => t.priority === 'High').length || 0
+      })
+
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'An error occurred while loading sample tasks')
+      console.error('Error loading sample tasks:', err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // Refresh tasks - calls both agents in sequence
+  const handleRefreshTasks = async () => {
+    setLoading(true)
+    setError(null)
+    setDebugInfo(null)
+
+    try {
+      // Step 1: Call Slack Monitor Agent to fetch mentions
+      const slackResult = await callAIAgent(
+        'Fetch all my Slack mentions from the past 24 hours including message content, sender, channel, and timestamp',
+        SLACK_MONITOR_AGENT_ID
+      )
+
+      console.log('Slack Monitor Response:', slackResult)
+
+      if (!slackResult.success || slackResult.response.status === 'error') {
+        throw new Error(slackResult.error || slackResult.response.message || 'Failed to fetch Slack mentions')
+      }
+
+      const slackData = slackResult.response.result
+      const mentions = slackData?.mentions || []
+
+      // Set debug info
+      setDebugInfo(`Found ${mentions.length} mentions from Slack`)
+
+      // If no mentions found, show empty state
+      if (!mentions || mentions.length === 0) {
+        setTasks([])
+        setSummary({
+          total_tasks: 0,
+          action_required_count: 0,
+          fyi_count: 0,
+          high_priority_count: 0
+        })
+        setLoading(false)
+        return
+      }
+
+      // Step 2: Pass Slack mentions to Task Generator Agent
+      const taskMessage = `Analyze these Slack mentions and generate a prioritized task list with task_id, title, description, category (Action Required or FYI), priority (High/Medium/Low), source details, action_items array, and deadline if applicable. Here are the mentions: ${JSON.stringify(mentions)}`
+
+      const taskResult = await callAIAgent(
+        taskMessage,
+        TASK_GENERATOR_AGENT_ID
+      )
+
+      console.log('Task Generator Response:', taskResult)
+
+      if (!taskResult.success || taskResult.response.status === 'error') {
+        throw new Error(taskResult.error || taskResult.response.message || 'Failed to generate tasks')
+      }
+
+      const taskData = taskResult.response.result as TaskGeneratorResult
+
       // Update state with tasks
       setTasks(taskData.tasks || [])
-      setSummary(taskData.summary || null)
+      setSummary(taskData.summary || {
+        total_tasks: taskData.tasks?.length || 0,
+        action_required_count: taskData.tasks?.filter(t => t.category === 'Action Required').length || 0,
+        fyi_count: taskData.tasks?.filter(t => t.category === 'FYI').length || 0,
+        high_priority_count: taskData.tasks?.filter(t => t.priority === 'High').length || 0
+      })
 
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred while fetching tasks')
@@ -399,6 +507,14 @@ export default function Home() {
                   </>
                 )}
               </Button>
+              <Button
+                onClick={handleLoadSampleTasks}
+                disabled={loading}
+                variant="outline"
+                className="border-purple-300 text-purple-700 hover:bg-purple-50 dark:border-purple-700 dark:text-purple-300 dark:hover:bg-purple-900/20"
+              >
+                Load Sample Data
+              </Button>
               <Sheet>
                 <SheetTrigger asChild>
                   <Button variant="outline" size="icon">
@@ -455,6 +571,15 @@ export default function Home() {
             </div>
           )}
         </div>
+
+        {/* Debug Info */}
+        {debugInfo && (
+          <Card className="mb-6 border-blue-200 bg-blue-50 dark:bg-blue-900/20 dark:border-blue-800">
+            <CardContent className="p-4">
+              <p className="text-blue-700 dark:text-blue-300 text-sm">{debugInfo}</p>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Error State */}
         {error && (
